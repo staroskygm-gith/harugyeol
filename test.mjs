@@ -40,7 +40,10 @@ test('자연스러운 질문이 맞는 노트를 먼저 찾는다', () => {
     ['땀 많이 흘리면 칼로리 소모', 'k-sweat-calorie'], ['달리기 체온 변화', 'k-body-temp'], ['달리기와 치매', 'k-mvpa-dementia'],
     ['이어폰 볼륨 하루 몇 시간', 'k-safe-listening'], ['헤드폰', 'k-safe-listening'], ['난청 치매', 'k-hearing-dementia'], ['음악 들으면 치매', 'k-sound-type'],
     ['안 좋은 기억을 되새김', 'k-rumination'], ['자꾸 곱씹어', 'k-rumination'], ['우울감과 치매', 'k-depression'],
-    ['영어 공부', 'k-language'], ['새로운 언어 배우기', 'k-language'], ['물 얼마나 마셔', 'k-hydration'], ['사우나', 'k-sauna'],
+    ['영어 공부', 'k-language'],
+    ['눈 건강 습관', 'k-eye-basics'], ['새벽 1시 넘어 자면', 'k-late-bed'], ['22시에 자야 해?', 'k-late-bed'], ['불규칙한 잠 치매', 'k-irregular-dementia'],
+    ['불면증', 'k-insomnia'], ['과로', 'k-overwork'], ['야근', 'k-overwork'], ['블루라이트 안경', 'k-eye-screen'], ['렌즈 끼고 잠', 'k-eye-lens'],
+    ['술과 눈', 'k-eye-alcohol'], ['술과 치매', 'k-alcohol-dementia'], ['녹내장', 'k-eye-sleep'], ['눈앞이 번쩍', 'k-eye-emergency'], ['근시', 'k-eye-myopia'], ['새로운 언어 배우기', 'k-language'], ['물 얼마나 마셔', 'k-hydration'], ['사우나', 'k-sauna'],
   ]) {
     const r = ids(q);
     assert.ok(r.slice(0, 2).includes(id), `${q} → ${r.slice(0, 4)}`);
