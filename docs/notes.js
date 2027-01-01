@@ -1,0 +1,103 @@
+// 기본 지식 노트. 논문의 초록·공식 요약을 바탕으로 정리했다. checked = 마지막 확인 날짜
+// grade: 지침 | 무작위 시험 | 메타분석 | 관찰 연구 | 논쟁 중
+export const NOTES = [
+  {
+    id: 'k-sleep-amount', keys: '몇시간 수면시간', title: '성인은 몇 시간 자야 할까?', tags: '수면', grade: '지침',
+    summary: '18~60세 성인은 평소 7시간 이상이 권장돼요.',
+    body: '미국수면의학회와 수면연구학회의 공동 권고는 하룻밤 7시간 이상을 규칙적으로 자는 것입니다.\n\n평소 7시간보다 적게 자는 습관은 체중 증가, 당뇨, 고혈압, 심장질환, 우울과 관련이 있었습니다.\n\n9시간 넘게 자는 것은 젊은 성인, 잠빚을 회복하는 사람, 아픈 사람에게는 적절할 수 있고, 그 밖의 사람에게 해로운지는 불확실하다고 봤습니다.',
+    action: '기상 시각을 먼저 정하고, 7시간 이상이 나오게 잠드는 시각을 거꾸로 계산해 보세요.',
+    sources: [['AASM·SRS 공동 권고 (2015)', 'https://pubmed.ncbi.nlm.nih.gov/25979105/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-sleep-regular', title: '잠은 길이만큼 규칙성도 중요할까?', tags: '수면 시간대', grade: '관찰 연구',
+    summary: '자고 일어나는 시각이 일정한 사람일수록 사망 위험이 낮았어요.',
+    body: '영국 바이오뱅크 참가자 약 6만 명의 손목 기기 기록을 분석했습니다. 수면이 가장 불규칙한 그룹에 비해 나머지 그룹의 전체 사망 위험이 20~48% 낮았고, 규칙성이 수면 시간보다 사망 위험을 더 잘 예측했습니다.\n\n관찰 연구라서 규칙적으로 자면 오래 산다는 인과까지 증명한 것은 아닙니다. 건강이 나빠서 잠이 불규칙해졌을 수도 있습니다.',
+    action: '주말에도 기상 시각을 평일과 비슷하게 맞춰 보세요. 돌아보기 화면의 "잠든 시각 편차"로 확인할 수 있어요.',
+    sources: [['Windred 외, Sleep (2024)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10782501/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-sleep-dementia', title: '잠이 부족하면 치매 위험이 높아질까?', tags: '수면 치매 뇌', grade: '관찰 연구',
+    summary: '중년에 계속 6시간 이하로 잔 사람은 위험이 약 30% 높았지만, 원인인지는 확실하지 않아요.',
+    body: '영국 Whitehall II 연구는 7,959명을 25년 동안 추적했고 521명에게 치매가 생겼습니다. 50세와 60세에 6시간 이하로 잔 사람은 7시간 잔 사람보다 치매 위험이 높았습니다. 50·60·70세에 걸쳐 계속 짧게 잔 경우 위험이 약 30% 높았습니다.\n\n30%는 상대적인 차이입니다. 짧게 자면 30%가 치매에 걸린다는 뜻이 아닙니다.\n\n연구 책임자도 수면 시간이 치매의 원인이라고 말할 수는 없다고 했습니다. 치매의 초기 변화가 먼저 잠을 방해했을 가능성도 있습니다.',
+    action: '하룻밤 못 잤다고 걱정하기보다, 몇 주 평균이 6시간 이하로 굳어지지 않게 살펴보세요.',
+    sources: [['Sabia 외, Nature Communications (2021)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC8058039/'], ['NIH 해설', 'https://www.nih.gov/news-events/nih-research-matters/lack-sleep-middle-age-may-increase-dementia-risk']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-brain-clean', title: '자는 동안 뇌가 청소된다는 말은 사실일까?', tags: '수면 뇌 치매', grade: '논쟁 중',
+    summary: '유력한 가설이지만 반대 결과도 있어서, 아직 확정된 사실은 아니에요.',
+    body: '뇌척수액이 흐르며 노폐물을 내보내는 과정(글림프 시스템)이 잘 때 활발해진다는 가설이 널리 알려져 있습니다.\n\n2024년 쥐 실험에서는 반대로 잠과 마취 중에 뇌의 배출이 줄었다는 결과가 나왔습니다. 다른 연구자들은 이 실험의 방법을 강하게 비판했습니다.\n\n2026년에는 39명을 대상으로 한 무작위 교차 시험에서, 정상 수면 뒤 아침 혈액의 알츠하이머 관련 단백질이 밤샘 뒤보다 높았습니다. 뇌에서 혈액으로 배출되었다는 해석과 맞지만, 뇌를 직접 본 것이 아닌 간접 지표입니다.',
+    action: '"뇌 청소"를 내세운 제품이나 보충제는 조심하세요. 충분히 자야 할 이유는 이 가설이 아니어도 많아요.',
+    sources: [['논쟁 해설, The Transmitter', 'https://www.thetransmitter.org/glymphatic-system/new-method-reignites-controversy-over-brain-clearance-during-sleep/'], ['사람 대상 시험, Nature Communications (2026)', 'https://pubmed.ncbi.nlm.nih.gov/41593094/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-dementia-14', title: '치매 위험을 줄일 수 있는 요인 14가지', tags: '치매 뇌', grade: '지침',
+    summary: '이론적으로 치매의 약 45%는 예방하거나 늦출 수 있다고 추정돼요.',
+    body: '2024년 란셋 위원회가 꼽은 바꿀 수 있는 요인입니다.\n\n• 몸: 높은 LDL 콜레스테롤, 고혈압, 당뇨, 비만, 신체활동 부족\n• 감각과 머리: 청력 저하, 교정하지 않은 시력 저하, 머리 외상\n• 생활: 흡연, 과도한 음주\n• 마음과 관계: 우울, 사회적 고립\n• 환경: 적은 교육 기회, 대기오염\n\n45%는 모든 요인이 실제 원인이고 완전히 없앨 수 있다고 가정한 인구 전체의 추정치입니다. 개인의 위험이 45% 줄어든다는 뜻이 아닙니다.\n\n수면은 이 14가지에 들어 있지 않습니다.',
+    action: '혈압, 혈당, LDL 콜레스테롤, 청력, 시력은 검사로 알 수 있어요. 최근 수치를 모르면 그것부터 확인해 보세요.',
+    sources: [['국제알츠하이머협회 요약', 'https://www.alzint.org/news-events/news/lancet-commission-identifies-two-new-risk-factors-for-dementia-and-suggests-45-of-cases-could-be-delayed-or-reduced/'], ['Alzheimer Europe 요약', 'https://www.alzheimer-europe.org/news/2024-lancet-commission-underscores-potential-dementia-risk-reduction-identifying-14-modifiable']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-pointer', title: '생활습관을 바꾸면 인지 기능이 좋아질까?', tags: '치매 뇌 신체활동 음식', grade: '무작위 시험',
+    summary: '운동, 식단, 두뇌 활동을 묶은 프로그램이 인지 점수를 조금 더 높였어요.',
+    body: '미국 POINTER 시험은 평균 68세인 2,111명을 2년 동안 비교했습니다. 짜인 프로그램을 따른 그룹과 스스로 실천한 그룹 모두 인지 점수가 올랐고, 짜인 프로그램 쪽이 해마다 0.029 표준편차만큼 더 올랐습니다.\n\n차이는 통계적으로 뚜렷했지만 크기는 작습니다. 두 그룹 모두 생활습관을 바꿨고, 반복 검사에 익숙해진 효과도 섞였을 수 있습니다. 치매 발생이 줄었다는 결과는 아닙니다.',
+    action: '한 가지를 완벽하게 하기보다 움직임, 식사, 사람, 배움을 조금씩 함께 챙겨 보세요.',
+    sources: [['U.S. POINTER, JAMA (2025)', 'https://jamanetwork.com/journals/jama/article-abstract/2837046']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-steps', keys: '만보 걷기', title: '하루 몇 걸음이 뇌 건강과 관련 있을까?', tags: '신체활동 치매 뇌', grade: '관찰 연구',
+    summary: '하루 약 3,800보에서도 위험이 낮았고, 약 9,800보에서 가장 낮았어요.',
+    body: '영국 성인 78,430명을 약 7년 추적했습니다. 걸음이 많을수록 치매 발생이 적었고, 약 9,800보에서 위험이 절반 정도로 가장 낮았습니다. 약 3,800보에서도 25%가량 낮았습니다.\n\n빠르게 걷는 시간이 있을 때 관련성이 더 컸습니다.\n\n관찰 연구라서 이미 건강한 사람이 더 많이 걸었을 가능성이 있습니다.',
+    action: '만 보를 못 채워도 괜찮아요. 지금보다 조금 더, 그중 일부는 빠르게 걸어 보세요.',
+    sources: [['del Pozo Cruz 외, JAMA Neurology (2022)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9449869/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-activity', title: '운동은 일주일에 얼마나 하면 될까?', tags: '신체활동', grade: '지침',
+    summary: '중간 강도로 주 150~300분, 근력 운동은 주 2일 이상이에요.',
+    body: '세계보건기구의 성인 권고입니다.\n\n• 중간 강도 유산소 운동 주 150~300분, 또는 고강도 75~150분, 또는 둘을 섞어서\n• 큰 근육을 쓰는 근력 운동 주 2일 이상\n• 고령자는 균형 운동도 함께',
+    action: '처음이라면 하루 10분 걷기부터 늘려 가세요. 가슴 통증이나 어지럼이 있거나 지병이 있다면 먼저 의사와 상의하세요.',
+    sources: [['WHO 신체활동', 'https://www.who.int/news-room/fact-sheets/detail/physical-activity'], ['WHO 2020 지침 해설', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC7719906/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-exercise-time', title: '저녁 운동은 잠을 방해할까?', tags: '신체활동 수면 시간대', grade: '논쟁 중',
+    summary: '대체로 괜찮지만, 잠들기 직전의 격한 운동은 피하는 편이 안전해요.',
+    body: '연구 결과가 엇갈립니다.\n\n• 2019년 메타분석: 저녁 운동이 대체로 잠을 해치지 않았습니다. 다만 격한 운동을 잠들기 1시간 안에 끝내면 나빠질 수 있었습니다.\n• 2025년 대규모 웨어러블 분석: 늦고 힘든 운동일수록 잠이 늦고 짧았습니다. 잠들기 4시간 전에 끝낸 운동은 잠의 변화와 관련이 없었습니다.',
+    action: '저녁밖에 시간이 없다면 안 하는 것보다 하는 편이 나아요. 늦은 시간에는 강도를 낮추고 내 기록으로 확인해 보세요.',
+    sources: [['메타분석, Sports Medicine (2019)', 'https://pubmed.ncbi.nlm.nih.gov/30374942/'], ['Leota 외, Nature Communications (2025)', 'https://doaj.org/article/1dc9d3e0ebdf4b1d95d11eb0012ccbf7']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-meal-sleep', keys: '야식 밤늦게 저녁', title: '자기 직전에 먹으면 잠이 나빠질까?', tags: '음식 수면 시간대', grade: '관찰 연구',
+    summary: '잠들기 1시간 안에 먹거나 마신 사람은 밤중에 깨는 일이 더 많았어요.',
+    body: '미국인의 하루 시간 사용 조사에서, 잠들기 1시간 안에 먹거나 마신 사람은 자다가 30분 넘게 깨어 있을 가능성(오즈)이 2배 이상이었습니다. 마지막 섭취와 잠 사이 간격이 길수록 이 가능성은 낮아졌습니다.\n\n직전에 먹은 사람이 잠을 25~35분 더 길게 자기도 했는데, 연구진은 자주 깬 것을 보충했을 가능성을 들었습니다.\n\n한 시점의 자기보고 조사이고 무엇을 먹었는지는 알 수 없어서 인과관계는 확실하지 않습니다.',
+    action: '저녁 식사와 잠 사이를 2~3시간쯤 띄워 보고, 돌아보기에서 차이를 비교해 보세요. 당뇨약이나 인슐린을 쓴다면 식사 시각을 바꾸기 전에 의사와 상의하세요.',
+    sources: [['Iao 외, British Journal of Nutrition (2022)', 'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC9092657/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-late-eating', keys: '야식 밤늦게 저녁 체중 다이어트', title: '같은 음식도 늦게 먹으면 몸이 다르게 반응할까?', tags: '음식 시간대', grade: '무작위 시험',
+    summary: '같은 열량이라도 약 4시간 늦게 먹자 더 배고프고 에너지를 덜 썼어요.',
+    body: '과체중이거나 비만인 성인 16명이 같은 식사를 이른 일정과 약 4시간(250분) 늦은 일정으로 각각 먹었습니다. 수면, 활동, 빛도 똑같이 맞췄습니다.\n\n늦게 먹을 때 배고픔이 커지고, 깨어 있는 동안의 에너지 소비가 줄고, 지방 조직의 유전자 발현도 지방을 저장하는 방향으로 바뀌었습니다.\n\n참가자가 적고 기간이 짧은 실험이라, 실제 체중이 늘어나는지까지 보여준 것은 아닙니다.',
+    action: '야식을 한꺼번에 끊기보다 저녁 식사를 30분씩 앞당겨 보세요.',
+    sources: [['Vujović 외, Cell Metabolism (2022)', 'https://pubmed.ncbi.nlm.nih.gov/36198293/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-mind-diet', title: 'MIND 식단은 뇌 건강에 효과가 있을까?', tags: '음식 뇌 치매', grade: '무작위 시험',
+    summary: '3년 시험에서는 비교 식단과 뚜렷한 차이가 없었어요.',
+    body: 'MIND 식단은 지중해식과 저염 DASH 식단을 합친 것입니다. 604명이 참여한 3년 시험에서 MIND 식단과 평소 식단 그룹 모두 열량을 조금 줄였고, 두 그룹 모두 인지 점수가 조금 올랐습니다. 그룹 간 차이는 뚜렷하지 않았습니다.\n\n두 그룹 모두 약 5kg이 빠져서 체중 감량의 영향이 섞였을 수 있습니다. 음식이 뇌에 아무 영향이 없다는 뜻은 아닙니다.',
+    action: '"치매를 막는 음식" 하나를 찾기보다, 오래 지킬 수 있는 균형 잡힌 식사를 고르세요.',
+    sources: [['Barnes 외, NEJM (2023)', 'https://pubmed.ncbi.nlm.nih.gov/37466280/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-caffeine', keys: '카페인 녹차 몇 시', title: '커피는 몇 시까지 마셔도 될까?', tags: '음식 수면 시간대', grade: '메타분석',
+    summary: '커피 한 잔(카페인 약 107mg)은 잠들기 약 9시간 전까지가 안전해요.',
+    body: '24개 연구를 모은 분석에서 카페인은 총 수면 시간을 약 45분, 깊은 잠을 약 11분 줄였습니다.\n\n수면 시간이 줄지 않으려면 커피 한 잔(250mL, 카페인 107mg)은 잠들기 최소 8.8시간 전에 마셔야 한다고 추정했습니다. 양이 많으면 더 일찍 끊어야 합니다.\n\n카페인 민감도는 사람마다 크게 다릅니다.',
+    action: '밤 11시에 잔다면 마지막 커피는 오후 2시쯤이에요. 2주쯤 지켜 보고 수면 기록을 비교해 보세요.',
+    sources: [['Gardiner 외, Sleep Medicine Reviews (2023)', 'https://pubmed.ncbi.nlm.nih.gov/36870101/']], checked: '2027-01-01',
+  },
+  {
+    id: 'k-alcohol', title: '술을 마시면 잠이 잘 올까?', tags: '음식 수면', grade: '메타분석',
+    summary: '빨리 잠들 수는 있어도, 두 잔 정도부터 렘수면이 방해받아요.',
+    body: '건강한 성인 연구를 모은 분석에서, 적은 양(표준잔으로 약 두 잔)부터 렘수면이 늦게 시작되고 짧아졌습니다. 많이 마실수록 더 나빠졌습니다.\n\n많은 양은 잠드는 시간을 줄일 수 있지만 그만큼 렘수면 방해도 커집니다. 총 수면 시간과 밤중에 깨는 정도에 대한 영향은 불확실했습니다.',
+    action: '잠을 위해 술을 마시지는 마세요. 매일 많이 마시던 사람이 갑자기 끊으면 위험할 수 있으니 의사와 상의하세요.',
+    sources: [['Gardiner 외, Sleep Medicine Reviews (2025)', 'https://research.monash.edu/en/publications/the-effect-of-alcohol-on-subsequent-sleep-in-healthy-adults-a-sys/']], checked: '2027-01-01',
+  },
+];
+export const TOPICS = ['수면', '뇌', '신체활동', '치매', '음식', '시간대'];
