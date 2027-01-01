@@ -91,3 +91,22 @@ test('노트마다 출처, 확인 날짜, 주제가 있다', () => {
     assert.ok(n.tags.split(' ').every(t => TOPICS.includes(t)), n.id);
   }
 });
+test('선택 항목은 범위를 지키고, 예전 기록에는 빈 값으로 남는다', () => {
+  const r = L.cleanDay({ latency: '0', awake: '51', work: '8.5', eye: 9, earMin: '90', earVol: 4, rumi: 2, lang: '' });
+  assert.deepEqual([r.latency, r.awake, r.work, r.eye, r.earMin, r.earVol, r.rumi, r.lang], [0, null, 8.5, null, 90, 4, 2, null]);
+  const old = L.cleanDay({ diary: '예전' });
+  assert.ok(L.ITEMS.every(i => !L.hasItem(old, i)));
+  assert.deepEqual(L.cleanDay(r), r);
+  assert.deepEqual(L.cleanItems(['lang', 'x', 'work']), ['work', 'lang']);
+  assert.deepEqual(L.cleanItems(null), []);
+  assert.ok(L.ITEMS.every(i => NOTES.some(n => n.id === i.note)));
+});
+test('낮 항목은 그날 밤, 잠 항목은 지난밤과 비교한다', () => {
+  const days = { '2027-01-01': L.cleanDay({ work: 12, awake: 3, mood: 2, sleepQ: 5 }), '2027-01-02': L.cleanDay({ sleepQ: 1 }) };
+  const get = id => L.compareItem(days, L.ITEMS.find(i => i.id === id), '2027-01-01', '2027-01-02');
+  assert.equal(get('work').sleepQ.hi.v, 1);
+  assert.equal(get('awake').sleepQ.hi.v, 5);
+  assert.equal(get('work').mood.hi.v, 2);
+  assert.equal(get('work').mood.ready, false);
+  assert.deepEqual(L.weekSum(days, 'work', '2027-01-02'), { n: 1, sum: 12 });
+});

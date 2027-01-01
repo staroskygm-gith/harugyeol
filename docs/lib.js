@@ -81,6 +81,39 @@ export function compareGap(ns, field, hours) {
   return { near: sum(near), far: sum(far), ready: near.length >= MIN_GROUP && far.length >= MIN_GROUP };
 }
 
+// 켜고 끄는 기록 항목. night = 지난밤 잠에 관한 항목, high = 비교할 때 '많은 쪽'으로 보는 기준
+export const ITEMS = [
+  { id: 'latency', name: '잠들기까지 걸린 시간', fields: ['latency'], night: true, high: r => r.latency >= 30, hi: '30분 이상', lo: '30분 미만', note: 'k-insomnia' },
+  { id: 'awake', name: '밤중에 깬 횟수', fields: ['awake'], night: true, high: r => r.awake >= 2, hi: '2번 이상', lo: '1번 이하', note: 'k-insomnia' },
+  { id: 'work', name: '일한 시간', fields: ['work'], high: r => r.work >= 10, hi: '10시간 이상', lo: '10시간 미만', note: 'k-overwork' },
+  { id: 'eye', name: '눈 상태', fields: ['eye'], high: r => r.eye <= 2, hi: '피로한 날', lo: '그 밖의 날', note: 'k-eye-screen' },
+  { id: 'ear', name: '이어폰 시간과 볼륨', fields: ['earMin', 'earVol'], high: r => r.earMin >= 60, hi: '1시간 이상', lo: '1시간 미만', note: 'k-safe-listening' },
+  { id: 'rumi', name: '되새김 정도', fields: ['rumi'], high: r => r.rumi >= 4, hi: '많은 날', lo: '그 밖의 날', note: 'k-rumination' },
+  { id: 'lang', name: '언어 공부 시간', fields: ['lang'], high: r => r.lang > 0, hi: '공부한 날', lo: '안 한 날', note: 'k-language' },
+];
+export const cleanItems = v => (Array.isArray(v) ? ITEMS.map(i => i.id).filter(id => v.includes(id)) : []);
+const filled = v => v !== null && v !== undefined && v !== '';
+export const hasItem = (rec, item) => item.fields.some(f => filled(rec?.[f]));
+// 그날 기분과, 그날 밤(지난밤 항목이면 지난밤) 수면의 질을 두 묶음으로 비교한다
+export function compareItem(days, item, from, to) {
+  const g = { mood: { hi: [], lo: [] }, sleepQ: { hi: [], lo: [] } };
+  for (let k = from; k <= to; k = addDays(k, 1)) {
+    const rec = days[k];
+    if (!rec || rec.deleted || !filled(rec[item.fields[0]])) continue;
+    const side = item.high(rec) ? 'hi' : 'lo';
+    const night = item.night ? rec : days[addDays(k, 1)];
+    if (rec.mood) g.mood[side].push(rec.mood);
+    if (night && !night.deleted && night.sleepQ) g.sleepQ[side].push(night.sleepQ);
+  }
+  const one = ({ hi, lo }) => ({ hi: { n: hi.length, v: mean(hi) }, lo: { n: lo.length, v: mean(lo) }, ready: hi.length >= MIN_GROUP && lo.length >= MIN_GROUP });
+  return { mood: one(g.mood), sleepQ: one(g.sleepQ) };
+}
+export function weekSum(days, field, to) {
+  const vs = [];
+  for (let i = 0; i < 7; i++) { const d = days[addDays(to, -i)]; if (d && !d.deleted && filled(d[field])) vs.push(d[field]); }
+  return { n: vs.length, sum: vs.reduce((a, v) => a + v, 0) };
+}
+
 /* ---------- 검색 ---------- */
 const CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
 export const norm = s => String(s ?? '').normalize('NFC').toLowerCase();
@@ -190,6 +223,7 @@ export function highlightRegex(q) {
 const str = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const time = v => (toMin(v) === null ? '' : v);
 const num = (v, max) => (v !== '' && v !== null && Number.isFinite(+v) && +v >= 0 && +v <= max ? Math.round(+v) : null);
+const half = (v, max) => (num(v, max) === null ? null : Math.round(+v * 2) / 2);
 const rate = v => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : null);
 const stamp = v => (Number.isFinite(v) && v > 0 ? v : 1);
 
@@ -200,6 +234,8 @@ export function cleanDay(r) {
     meals: (Array.isArray(r?.meals) ? r.meals : []).slice(0, 20).map(m => ({ t: time(m?.t), text: str(m?.text, 200) })),
     caffeine: time(r?.caffeine), alcohol: r?.alcohol === true,
     exType: str(r?.exType, 100), exMin: num(r?.exMin, 1440), exEnd: time(r?.exEnd), steps: num(r?.steps, 200000),
+    latency: num(r?.latency, 720), awake: num(r?.awake, 50), work: half(r?.work, 24), eye: rate(r?.eye),
+    earMin: num(r?.earMin, 1440), earVol: rate(r?.earVol), rumi: rate(r?.rumi), lang: num(r?.lang, 1440),
     diary: str(r?.diary, 5000), updatedAt: stamp(r?.updatedAt),
   };
 }

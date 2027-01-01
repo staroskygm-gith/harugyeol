@@ -7,6 +7,9 @@ const RATE = {
   sleepQ: ['나쁨', '별로', '보통', '좋음', '푹 잠'],
   mood: ['힘듦', '가라앉음', '보통', '좋음', '아주 좋음'],
   clear: ['멍함', '흐림', '보통', '맑음', '또렷함'],
+  eye: ['아픔', '피로', '보통', '편안', '아주 편안'],
+  earVol: ['아주 작게', '작게', '중간', '크게', '아주 크게'],
+  rumi: ['없음', '조금', '보통', '많음', '종일'],
 };
 
 /* ---------- 작은 도구 ---------- */
@@ -68,6 +71,15 @@ function askPersist() {
   navigator.storage?.persist?.().catch(() => {});
 }
 
+// 켠 기록 항목은 이 기기의 설정으로 따로 둔다
+function getItems() {
+  try { return L.cleanItems(JSON.parse(localStorage.getItem(`${KEY}-items`))); } catch { return []; }
+}
+function setItems(ids) {
+  try { localStorage.setItem(`${KEY}-items`, JSON.stringify(L.cleanItems(ids))); return true; }
+  catch { toast('설정을 저장하지 못했어요.'); return false; }
+}
+
 /* ---------- 기록 ---------- */
 let curDay = null;
 function viewToday(arg) {
@@ -123,6 +135,30 @@ function viewToday(arg) {
     meals.lastChild.querySelector('input[type=text]').focus();
   } }, '+ 먹은 것 추가');
 
+  // 꺼 둔 항목이라도 그날 적은 값이 있으면 보여준다
+  const items = getItems();
+  const on = id => items.includes(id) || L.hasItem(rec, L.ITEMS.find(i => i.id === id));
+  const minutes = { min: 0, max: 1440, inputmode: 'numeric' };
+  const picker = h('details', { class: 'picker', id: 'picker' }, h('summary', {}, `기록 항목 고르기 (${items.length}개 켜짐)`),
+    h('p', { class: 'sub' }, '꼭 보고 싶은 한두 가지만 켜 보세요. 꺼도 적어 둔 기록은 지워지지 않아요.'),
+    L.ITEMS.map(i => h('label', { class: 'check' }, h('input', { type: 'checkbox', 'data-item': i.id, checked: items.includes(i.id), onchange: e => {
+      const now = getItems().filter(x => x !== i.id);
+      if (!setItems(e.target.checked ? [...now, i.id] : now)) { e.target.checked = !e.target.checked; return; }
+      const y = e.target.getBoundingClientRect().top;
+      viewToday(day);
+      const p = document.getElementById('picker'); p.open = true;
+      const box = p.querySelector(`[data-item=${i.id}]`);
+      scrollBy(0, box.getBoundingClientRect().top - y);
+      box.focus({ preventScroll: true });
+    } }), i.name)));
+  const life = [
+    on('work') && input('일한 시간(시간)', 'work', 'number', { min: 0, max: 24, step: 0.5, inputmode: 'decimal', placeholder: '예: 8.5' }),
+    on('eye') && rating('눈은 어땠나요?', 'eye'),
+    on('ear') && input('이어폰 사용 시간(분)', 'earMin', 'number', minutes),
+    on('ear') && rating('이어폰 볼륨', 'earVol'),
+    on('lang') && input('언어 공부(분)', 'lang', 'number', minutes),
+  ].filter(Boolean);
+
   const go = k => { location.hash = `today/${k}`; };
   main.replaceChildren(
     h('h1', {}, day === today ? '오늘의 기록' : dayLabel(day)),
@@ -133,7 +169,9 @@ function viewToday(arg) {
       h('button', { type: 'button', 'aria-label': '다음 날', disabled: day >= today, onclick: () => go(L.addDays(day, 1)) }, '→')),
     h('section', {}, h('h2', {}, '지난밤 잠'),
       h('div', { class: 'grid' }, input('잠든 시각', 'bed', 'time'), input('일어난 시각', 'wake', 'time')),
-      out, rating('잘 잤나요?', 'sleepQ')),
+      out, rating('잘 잤나요?', 'sleepQ'),
+      h('div', { class: 'grid' }, on('latency') && input('잠들기까지(분)', 'latency', 'number', { min: 0, max: 720, inputmode: 'numeric' }),
+        on('awake') && input('밤중에 깬 횟수', 'awake', 'number', { min: 0, max: 50, inputmode: 'numeric' }))),
     h('section', {}, h('h2', {}, '먹고 마신 것'),
       meals, h('div', { class: 'field' }, addMeal),
       h('div', { class: 'grid' }, input('마지막 카페인 시각', 'caffeine', 'time'),
@@ -144,10 +182,13 @@ function viewToday(arg) {
       input('무엇을 했나요?', 'exType', 'text', { maxlength: 100, placeholder: '예: 빠르게 걷기' }),
       h('div', { class: 'grid' }, input('운동 시간(분)', 'exMin', 'number', { min: 0, max: 1440, inputmode: 'numeric' }), input('끝난 시각', 'exEnd', 'time')),
       input('걸음 수', 'steps', 'number', { min: 0, max: 200000, inputmode: 'numeric' })),
+    life.length ? h('section', {}, h('h2', {}, '하루 생활'), life) : '',
     h('section', {}, h('h2', {}, '마음과 머리'),
       rating('기분', 'mood'), rating('머리 맑기', 'clear'),
+      on('rumi') && [rating('안 좋은 기억이나 걱정을 되새겼나요?', 'rumi'), h('p', { class: 'sub' }, '적는 일이 오히려 생각을 키우면 이 항목은 꺼 두세요.')],
       h('label', { for: 'f-diary' }, '한 줄 일기'),
       h('textarea', { id: 'f-diary', maxlength: 5000, placeholder: '#두통 처럼 태그를 달면 나중에 모아 볼 수 있어요.', value: rec.diary, oninput: e => { rec.diary = e.target.value; save(); } })),
+    h('section', {}, picker),
     stored && !stored.deleted ? h('button', { type: 'button', class: 'danger', onclick: () => {
       if (!confirm(`${dayLabel(day)} 기록을 지울까요? 되돌릴 수 없어요.`)) return;
       if (mutate(db => { db.days[day] = { deleted: true, updatedAt: Date.now() }; })) { toast('기록을 지웠어요.'); render(); }
@@ -166,6 +207,10 @@ function recText(r) {
     (r.exType || r.exMin) && `운동 ${[r.exType, r.exMin && `${r.exMin}분`].filter(Boolean).join(' ')}`,
     r.steps !== null && `걸음 ${r.steps.toLocaleString('ko-KR')}보`,
     r.mood && `기분 ${RATE.mood[r.mood - 1]}`, r.clear && `머리 ${RATE.clear[r.clear - 1]}`,
+    r.latency !== null && `잠들기까지 ${r.latency}분`, r.awake !== null && `밤중에 깸 ${r.awake}번`,
+    r.work !== null && `일한 시간 ${r.work}시간`, r.eye && `눈 상태 ${RATE.eye[r.eye - 1]}`,
+    (r.earMin !== null || r.earVol) && `이어폰 ${[r.earMin !== null && `${r.earMin}분`, r.earVol && `볼륨 ${RATE.earVol[r.earVol - 1]}`].filter(Boolean).join(' ')}`,
+    r.rumi && `되새김 ${RATE.rumi[r.rumi - 1]}`, r.lang !== null && `언어 공부 ${r.lang}분`,
   ].filter(Boolean).join(' · ');
 }
 function buildIndex() {
@@ -336,13 +381,28 @@ function viewReview() {
         : h('p', { class: 'sub' }, `아직 비교하기엔 기록이 적어요. ${hours}시간 안 ${c.near.n}일, 이상 전 ${c.far.n}일 (각 ${L.MIN_GROUP}일부터 비교)`),
       h('a', { href: `#note/${noteId}`, class: 'sub' }, '연구에서는?'));
   };
+  const items = L.ITEMS.filter(i => getItems().includes(i.id));
+  const week = (id, field, label, f, sub) => {
+    if (!items.some(i => i.id === id)) return null;
+    const w = L.weekSum(days, field, to);
+    return tile(`최근 7일 ${label}`, w.n ? f(w.sum) : '없음', `${w.n}일 기록${sub}`);
+  };
+  const weeks = [week('work', 'work', '일', v => `${v}시간`, ''), week('ear', 'earMin', '이어폰', L.fmtDur, ''), week('lang', 'lang', '언어 공부', L.fmtDur, '')].filter(Boolean);
+  const itemCmp = i => {
+    const c = L.compareItem(days, i, L.addDays(to, -89), to);
+    const line = (name, m) => h('p', { class: m.ready ? null : 'sub' }, m.ready
+      ? `${name}: ${i.hi} ${m.hi.v.toFixed(1)}점 (${m.hi.n}일), ${i.lo} ${m.lo.v.toFixed(1)}점 (${m.lo.n}일)`
+      : `${name}: 아직 기록이 적어요. ${i.hi} ${m.hi.n}일, ${i.lo} ${m.lo.n}일`);
+    return h('div', { class: 'cmp' }, h('h3', {}, i.name), line('그날 기분', c.mood), line(i.night ? '지난밤 수면의 질' : '그날 밤 수면의 질', c.sleepQ),
+      h('a', { href: `#note/${i.note}`, class: 'sub' }, '연구에서는?'));
+  };
   const picks = h('div', { class: 'chips', role: 'group', 'aria-label': '기간' }, [14, 30].map(d => h('button', { type: 'button', 'aria-pressed': String(span === d), onclick: () => { span = d; viewReview(); } }, `최근 ${d}일`)));
   main.replaceChildren(h('h1', {}, '돌아보기'), picks,
     h('div', { class: 'tiles' },
       tile('평균 수면', signed(avgDur, L.fmtDur), `${slept.length}일 기록`),
       tile('잠든 시각 편차', signed(sd, v => `±${L.fmtDur(v)}`), '작을수록 규칙적'),
       tile('수면의 질', signed(q, v => `${v.toFixed(1)}점`), '5점 만점'),
-      tile('최근 7일 운동', `${active}분`, '권장: 중강도 150분 이상')),
+      tile('최근 7일 운동', `${active}분`, '권장: 중강도 150분 이상'), weeks),
     h('section', {}, h('h2', {}, '잠과 식사, 운동의 시간대'),
       slept.length ? [
         h('div', { class: 'legend' }, h('span', {}, h('i', { class: 'bar b1' }), '잠'), h('span', {}, h('i', { class: 'b2' }), '전날 마지막 식사'), h('span', {}, h('i', { class: 'b3' }), '전날 운동 끝')),
@@ -353,7 +413,9 @@ function viewReview() {
             n.meal === null ? '–' : L.fmtClock(n.meal), n.ex === null ? '–' : L.fmtClock(n.ex)].map(t => h('td', {}, t))))))))]
         : h('p', { class: 'sub' }, '잠든 시각과 일어난 시각을 하루만 적어도 그림이 나타나요.')),
     h('section', {}, h('h2', {}, '나에게는 어떨까?'), h('p', { class: 'sub' }, '최근 90일 기록을 비교해요. 함께 나타난 차이일 뿐, 원인이라는 뜻은 아니에요.'),
-      cmp('마지막 식사', 'meal', 3, 'k-meal-sleep'), cmp('마지막 카페인', 'caf', 9, 'k-caffeine'), cmp('운동이 끝난 시각', 'ex', 4, 'k-exercise-time')));
+      cmp('마지막 식사', 'meal', 3, 'k-meal-sleep'), cmp('마지막 카페인', 'caf', 9, 'k-caffeine'), cmp('운동이 끝난 시각', 'ex', 4, 'k-exercise-time')),
+    items.length ? h('section', {}, h('h2', {}, '켜 둔 항목과 기분, 잠'), h('p', { class: 'sub' }, `최근 90일, 5점 만점이에요. 각 ${L.MIN_GROUP}일부터 비교하고, 나누는 기준은 보기 쉽게 정한 것이지 의학적 기준은 아니에요.`), items.map(itemCmp))
+      : h('p', { class: 'sub' }, '기록 화면 아래의 "기록 항목 고르기"에서 불면, 일, 눈, 이어폰 등을 켜면 여기서 비교할 수 있어요.'));
 }
 
 /* ---------- 보관 ---------- */
