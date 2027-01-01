@@ -37,6 +37,10 @@ test('자연스러운 질문이 맞는 노트를 먼저 찾는다', () => {
     ['하루에 몇 걸음 걸어야 해?', 'k-steps'], ['술 마시면 잠 잘 와?', 'k-alcohol'],
     ['저녁 운동 잠 방해', 'k-exercise-time'], ['야식 먹고 자면', 'k-meal-sleep'],
     ['뇌 청소', 'k-brain-clean'], ['몇시간 자야', 'k-sleep-amount'], ['지중해식', 'k-mind-diet'],
+    ['땀 많이 흘리면 칼로리 소모', 'k-sweat-calorie'], ['달리기 체온 변화', 'k-body-temp'], ['달리기와 치매', 'k-mvpa-dementia'],
+    ['이어폰 볼륨 하루 몇 시간', 'k-safe-listening'], ['헤드폰', 'k-safe-listening'], ['난청 치매', 'k-hearing-dementia'], ['음악 들으면 치매', 'k-sound-type'],
+    ['안 좋은 기억을 되새김', 'k-rumination'], ['자꾸 곱씹어', 'k-rumination'], ['우울감과 치매', 'k-depression'],
+    ['영어 공부', 'k-language'], ['새로운 언어 배우기', 'k-language'], ['물 얼마나 마셔', 'k-hydration'], ['사우나', 'k-sauna'],
   ]) {
     const r = ids(q);
     assert.ok(r.slice(0, 2).includes(id), `${q} → ${r.slice(0, 4)}`);
