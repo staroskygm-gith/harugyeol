@@ -328,7 +328,7 @@ export const NOTES = [
     summary: '조금은 도움이 될 수 있지만, 평일의 부족을 없던 일로 만들지는 못해요.',
     body: '2019년 실험에서는 평일에 적게 자고 주말에 몰아 자도 인슐린 민감도가 나빠지는 것을 막지 못했습니다.\n\n심장병은 결과가 엇갈립니다. 2024년 같은 영국 자료를 쓴 두 분석에서, 학회 발표 하나는 몰아 자는 사람의 심장병이 19% 적었다고 했고, 학술지 논문 하나는 관련이 없었다고 했습니다.',
     action: '평일에 못 잤다면 주말에 더 자도 괜찮아요. 다만 기상 시각은 1시간 안팎만 늦추고, 모자란 잠은 일찍 눕거나 짧은 낮잠으로 채워 보세요.',
-    sources: [['주말 회복 수면 실험, NIH 해설 (2019)', 'https://www.nih.gov/news-events/nih-research-matters/weekend-catch-cant-counter-chronic-sleep-deprivation'], ['관련 없음, Sleep (2024)', 'https://www.ukbiobank.ac.uk/publications/device-measured-weekend-catch-up-sleep-mortality-and-cardiovascular-disease-incidence-in-adults/'], ['19% 낮음, 유럽심장학회 발표 (2024)', 'https://www.escardio.org/The-ESC/Press-Office/Press-releases/Catching-up-on-sleep-on-weekends-may-lower-heart-disease-risk-by-up-to-20']], checked: '2027-01-01',
+    sources: [['주말 회복 수면 실험, NIH 해설 (2019)', 'https://www.nih.gov/news-events/nih-research-matters/weekend-catch-cant-counter-chronic-sleep-deprivation'], ['관련 없음, Sleep (2024)', 'https://www.ukbiobank.ac.uk/publications/device-measured-weekend-catch-up-sleep-mortality-and-cardiovascular-disease-incidence-in-adults/'], ['19% 낮음, 유럽심장학회 발표 (2024)', 'https://www.sciencedaily.com/releases/2024/08/240829132531.htm']], checked: '2027-01-01',
   },
   {
     id: 'k-nap', keys: '낮잠 쪽잠 파워냅 졸림 오후', title: '낮잠은 얼마나 자는 게 좋을까?', tags: '수면 시간대', grade: '메타분석',
