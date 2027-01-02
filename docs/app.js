@@ -11,6 +11,7 @@ const RATE = {
   eye: ['아픔', '피로', '보통', '편안', '아주 편안'],
   earVol: ['아주 작게', '작게', '중간', '크게', '아주 크게'],
   rumi: ['없음', '조금', '보통', '많음', '종일'],
+  salty: ['아주 싱겁게', '싱겁게', '보통', '짜게', '아주 짜게'],
 };
 
 /* ---------- 작은 도구 ---------- */
@@ -178,6 +179,9 @@ function viewToday(arg) {
       h('div', { class: 'grid' }, input('마지막 카페인 시각', 'caffeine', 'time'),
         h('div', { class: 'field' }, h('span', { class: 'label' }, '음주'),
           h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: rec.alcohol, onchange: e => { rec.alcohol = e.target.checked; save(); } }), '술을 마셨어요'))),
+      (on('veg') || on('water')) && h('div', { class: 'grid' }, on('veg') && input('채소 먹은 횟수', 'veg', 'number', { min: 0, max: 20, inputmode: 'numeric', placeholder: '예: 3' }),
+        on('water') && input('물 마신 양(컵)', 'water', 'number', { min: 0, max: 50, step: 0.5, inputmode: 'decimal', placeholder: '1컵 = 200mL' })),
+      on('salty') && rating('얼마나 짜게 먹었나요?', 'salty'),
       h('p', { class: 'sub' }, '자정을 넘겨 먹었어도 새벽 4시 전이면 그날 기록에 적으세요.')),
     h('section', {}, h('h2', {}, '몸 움직임'),
       input('무엇을 했나요?', 'exType', 'text', { maxlength: 100, placeholder: '예: 빠르게 걷기' }),
@@ -212,6 +216,7 @@ function recText(r) {
     r.work !== null && `일한 시간 ${r.work}시간`, r.eye && `눈 상태 ${RATE.eye[r.eye - 1]}`,
     (r.earMin !== null || r.earVol) && `이어폰 ${[r.earMin !== null && `${r.earMin}분`, r.earVol && `볼륨 ${RATE.earVol[r.earVol - 1]}`].filter(Boolean).join(' ')}`,
     r.rumi && `되새김 ${RATE.rumi[r.rumi - 1]}`, r.lang !== null && `언어 공부 ${r.lang}분`,
+    r.veg !== null && `채소 ${r.veg}번`, r.salty && `간 ${RATE.salty[r.salty - 1]}`, r.water !== null && `물 ${r.water}컵`,
   ].filter(Boolean).join(' · ');
 }
 function buildIndex() {
@@ -392,10 +397,11 @@ function viewReview() {
   const weeks = [week('work', 'work', '일', v => `${v}시간`, ''), week('ear', 'earMin', '이어폰', L.fmtDur, ''), week('lang', 'lang', '언어 공부', L.fmtDur, '')].filter(Boolean);
   const itemCmp = i => {
     const c = L.compareItem(days, i, L.addDays(to, -89), to);
-    const line = (name, m) => h('p', { class: m.ready ? null : 'sub' }, m.ready
-      ? `${name}: ${i.hi} ${m.hi.v.toFixed(1)}점 (${m.hi.n}일), ${i.lo} ${m.lo.v.toFixed(1)}점 (${m.lo.n}일)`
+    const line = (name, m, u = '점') => h('p', { class: m.ready ? null : 'sub' }, m.ready
+      ? `${name}: ${i.hi} ${m.hi.v.toFixed(1)}${u} (${m.hi.n}일), ${i.lo} ${m.lo.v.toFixed(1)}${u} (${m.lo.n}일)`
       : `${name}: 아직 기록이 적어요. ${i.hi} ${m.hi.n}일, ${i.lo} ${m.lo.n}일`);
     return h('div', { class: 'cmp' }, h('h3', {}, i.name), line('그날 기분', c.mood), line(i.night ? '지난밤 수면의 질' : '그날 밤 수면의 질', c.sleepQ),
+      !i.night && (items.some(x => x.id === 'awake') || c.awake.hi.n + c.awake.lo.n > 0) && line('그날 밤 깬 횟수', c.awake, '번'),
       h('a', { href: `#note/${i.note}`, class: 'sub' }, '연구에서는?'));
   };
   const picks = h('div', { class: 'chips', role: 'group', 'aria-label': '기간' }, [14, 30].map(d => h('button', { type: 'button', 'aria-pressed': String(span === d), onclick: () => { span = d; viewReview(); } }, `최근 ${d}일`)));
@@ -416,7 +422,7 @@ function viewReview() {
         : h('p', { class: 'sub' }, '잠든 시각과 일어난 시각을 하루만 적어도 그림이 나타나요.')),
     h('section', {}, h('h2', {}, '나에게는 어떨까?'), h('p', { class: 'sub' }, '최근 90일 기록을 비교해요. 함께 나타난 차이일 뿐, 원인이라는 뜻은 아니에요.'),
       cmp('마지막 식사', 'meal', 3, 'k-meal-sleep'), cmp('마지막 카페인', 'caf', 9, 'k-caffeine'), cmp('운동이 끝난 시각', 'ex', 4, 'k-exercise-time')),
-    items.length ? h('section', {}, h('h2', {}, '켜 둔 항목과 기분, 잠'), h('p', { class: 'sub' }, `최근 90일, 5점 만점이에요. 각 ${L.MIN_GROUP}일부터 비교하고, 나누는 기준은 보기 쉽게 정한 것이지 의학적 기준은 아니에요.`), items.map(itemCmp))
+    items.length ? h('section', {}, h('h2', {}, '켜 둔 항목과 기분, 잠'), h('p', { class: 'sub' }, `최근 90일 기록이에요. 기분과 수면의 질은 5점 만점이에요. 각 ${L.MIN_GROUP}일부터 비교하고, 나누는 기준은 보기 쉽게 정한 것이지 의학적 기준은 아니에요.`), items.map(itemCmp))
       : h('p', { class: 'sub' }, '기록 화면 아래의 "기록 항목 고르기"에서 불면, 일, 눈, 이어폰 등을 켜면 여기서 비교할 수 있어요.'));
 }
 

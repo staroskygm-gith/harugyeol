@@ -124,3 +124,12 @@ test('호흡 타이머는 들숨 뒤 날숨으로 이어지고 내쉬며 끝난�
     assert.ok(t >= m * 60 && t < m * 60 + q[0] + q[1] && t % (q[0] + q[1]) === 0);
   }
 });
+test('식단 항목을 저장하고 그날 밤 깬 횟수와 비교한다', () => {
+  const r = L.cleanDay({ veg: 3, salty: 5, water: 7.5 });
+  assert.deepEqual([r.veg, r.salty, r.water], [3, 5, 7.5]);
+  const bad = L.cleanDay({ veg: -1, salty: 9, water: 999 });
+  assert.deepEqual([bad.veg, bad.salty, bad.water], [null, null, null]);
+  const days = { '2027-01-01': L.cleanDay({ salty: 4, awake: 9 }), '2027-01-02': L.cleanDay({ salty: 2, awake: 2 }), '2027-01-03': L.cleanDay({ awake: 0 }) };
+  const c = L.compareItem(days, L.ITEMS.find(i => i.id === 'salty'), '2027-01-01', '2027-01-03').awake;
+  assert.deepEqual([c.hi, c.lo], [{ n: 1, v: 2 }, { n: 1, v: 0 }]);
+});

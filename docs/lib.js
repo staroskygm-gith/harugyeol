@@ -90,13 +90,16 @@ export const ITEMS = [
   { id: 'ear', name: '이어폰 시간과 볼륨', fields: ['earMin', 'earVol'], high: r => r.earMin >= 60, hi: '1시간 이상', lo: '1시간 미만', note: 'k-safe-listening' },
   { id: 'rumi', name: '되새김 정도', fields: ['rumi'], high: r => r.rumi >= 4, hi: '많은 날', lo: '그 밖의 날', note: 'k-rumination' },
   { id: 'lang', name: '언어 공부 시간', fields: ['lang'], high: r => r.lang > 0, hi: '공부한 날', lo: '안 한 날', note: 'k-language' },
+  { id: 'veg', name: '채소 먹은 횟수', fields: ['veg'], high: r => r.veg >= 3, hi: '3번 이상', lo: '2번 이하', note: 'k-diet-veg' },
+  { id: 'salty', name: '짜게 먹은 정도', fields: ['salty'], high: r => r.salty >= 4, hi: '짜게 먹은 날', lo: '그 밖의 날', note: 'k-diet-salt' },
+  { id: 'water', name: '물 마신 양', fields: ['water'], high: r => r.water >= 8, hi: '8컵 이상', lo: '8컵 미만', note: 'k-hydration' },
 ];
 export const cleanItems = v => (Array.isArray(v) ? ITEMS.map(i => i.id).filter(id => v.includes(id)) : []);
 const filled = v => v !== null && v !== undefined && v !== '';
 export const hasItem = (rec, item) => item.fields.some(f => filled(rec?.[f]));
-// 그날 기분과, 그날 밤(지난밤 항목이면 지난밤) 수면의 질을 두 묶음으로 비교한다
+// 그날 기분과, 그날 밤(지난밤 항목이면 지난밤) 수면의 질과 깬 횟수를 두 묶음으로 비교한다
 export function compareItem(days, item, from, to) {
-  const g = { mood: { hi: [], lo: [] }, sleepQ: { hi: [], lo: [] } };
+  const g = { mood: { hi: [], lo: [] }, sleepQ: { hi: [], lo: [] }, awake: { hi: [], lo: [] } };
   for (let k = from; k <= to; k = addDays(k, 1)) {
     const rec = days[k];
     if (!rec || rec.deleted || !filled(rec[item.fields[0]])) continue;
@@ -104,9 +107,10 @@ export function compareItem(days, item, from, to) {
     const night = item.night ? rec : days[addDays(k, 1)];
     if (rec.mood) g.mood[side].push(rec.mood);
     if (night && !night.deleted && night.sleepQ) g.sleepQ[side].push(night.sleepQ);
+    if (night && !night.deleted && filled(night.awake)) g.awake[side].push(night.awake);
   }
   const one = ({ hi, lo }) => ({ hi: { n: hi.length, v: mean(hi) }, lo: { n: lo.length, v: mean(lo) }, ready: hi.length >= MIN_GROUP && lo.length >= MIN_GROUP });
-  return { mood: one(g.mood), sleepQ: one(g.sleepQ) };
+  return { mood: one(g.mood), sleepQ: one(g.sleepQ), awake: one(g.awake) };
 }
 export function weekSum(days, field, to) {
   const vs = [];
@@ -237,6 +241,7 @@ export function cleanDay(r) {
     exType: str(r?.exType, 100), exMin: num(r?.exMin, 1440), exEnd: time(r?.exEnd), steps: num(r?.steps, 200000),
     latency: num(r?.latency, 720), awake: num(r?.awake, 50), work: half(r?.work, 24), eye: rate(r?.eye),
     earMin: num(r?.earMin, 1440), earVol: rate(r?.earVol), rumi: rate(r?.rumi), lang: num(r?.lang, 1440),
+    veg: num(r?.veg, 20), salty: rate(r?.salty), water: half(r?.water, 50),
     diary: str(r?.diary, 5000), updatedAt: stamp(r?.updatedAt),
   };
 }
