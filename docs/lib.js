@@ -269,3 +269,15 @@ export function mergeDb(a, b) {
   }
   return { db: out, changed };
 }
+
+/* ---------- 호흡 타이머 ---------- */
+export const PACES = [[3, 4], [4, 6], [5, 7]];
+// 숨 중간에 끊기지 않도록 마지막 내쉬기까지 채운 길이(초)
+export const breathTotal = (min, [i, o]) => Math.ceil(min * 60 / (i + o)) * (i + o);
+// 시작 후 sec초의 상태. size는 0(다 내쉼)~1(다 들이쉼)
+export function breathAt(sec, [i, o]) {
+  const t = sec % (i + o), inhale = t < i;
+  const p = inhale ? t / i : (t - i) / o;
+  const e = (1 - Math.cos(Math.PI * p)) / 2;
+  return { inhale, left: Math.ceil(inhale ? i - t : i + o - t), size: inhale ? e : 1 - e, step: Math.floor(sec / (i + o)) * 2 + (inhale ? 0 : 1) };
+}

@@ -1,6 +1,6 @@
 // 온라인이면 최신 파일을, 오프라인이면 저장해 둔 파일을 쓴다
 const CACHE = 'harugyeol-v1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lib.js', 'notes.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'lib.js', 'notes.js', 'breathe.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('harugyeol-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

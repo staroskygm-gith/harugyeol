@@ -113,3 +113,14 @@ test('낮 항목은 그날 밤, 잠 항목은 지난밤과 비교한다', () => 
   assert.equal(get('work').mood.ready, false);
   assert.deepEqual(L.weekSum(days, 'work', '2027-01-02'), { n: 1, sum: 12 });
 });
+test('호흡 타이머는 들숨 뒤 날숨으로 이어지고 내쉬며 끝난다', () => {
+  const p = [4, 6];
+  assert.deepEqual(L.breathAt(0, p), { inhale: true, left: 4, size: 0, step: 0 });
+  assert.deepEqual(L.breathAt(4, p), { inhale: false, left: 6, size: 1, step: 1 });
+  assert.equal(L.breathAt(9.9, p).left, 1);
+  assert.equal(L.breathAt(10, p).step, 2);
+  for (const q of L.PACES) for (const m of [3, 5, 10]) {
+    const t = L.breathTotal(m, q);
+    assert.ok(t >= m * 60 && t < m * 60 + q[0] + q[1] && t % (q[0] + q[1]) === 0);
+  }
+});

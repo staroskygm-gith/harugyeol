@@ -1,5 +1,6 @@
 import * as L from './lib.js';
 import { NOTES, TOPICS } from './notes.js';
+import { breatheView, stopBreathing } from './breathe.js';
 
 const KEY = 'for-health-v1';
 const main = document.getElementById('main');
@@ -296,7 +297,8 @@ function viewNote(id) {
   if (k) {
     main.replaceChildren(back(), h('h1', {}, k.title), h('p', { class: 'sub' }, `${k.grade} · ${k.checked} 확인`),
       h('section', {}, h('p', {}, h('strong', {}, k.summary)), h('p', { class: 'pre' }, k.body)),
-      h('section', {}, h('h2', {}, '이렇게 해 보기'), h('p', {}, k.action)),
+      h('section', {}, h('h2', {}, '이렇게 해 보기'), h('p', {}, k.action),
+        k.id === 'k-slow-breathing' && h('a', { href: '#breathe', class: 'btn' }, '호흡 타이머 열기')),
       h('section', {}, h('h2', {}, '출처'), h('ul', {}, k.sources.map(([t, u]) => h('li', {}, safeLink(t, u)))),
         h('p', { class: 'sub' }, '논문 초록과 공식 요약을 바탕으로 정리했어요. 일반 정보이며 진단이나 치료를 대신하지 않아요.')));
     return;
@@ -452,8 +454,9 @@ function viewData() {
 }
 
 /* ---------- 화면 이동 ---------- */
-const views = { today: viewToday, search: viewSearch, note: viewNote, edit: viewEdit, review: viewReview, data: viewData };
+const views = { today: viewToday, search: viewSearch, note: viewNote, edit: viewEdit, review: viewReview, data: viewData, breathe: () => breatheView(main, h, toast) };
 function render() {
+  stopBreathing();
   const [name, arg] = location.hash.slice(1).split('/');
   const v = Object.hasOwn(views, name) ? name : 'today';
   const tab = v === 'note' || v === 'edit' ? 'search' : v;
