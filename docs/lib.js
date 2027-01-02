@@ -93,16 +93,17 @@ export const ITEMS = [
   { id: 'veg', name: '채소 먹은 횟수', fields: ['veg'], high: r => r.veg >= 3, hi: '3번 이상', lo: '2번 이하', note: 'k-diet-veg' },
   { id: 'salty', name: '짜게 먹은 정도', fields: ['salty'], high: r => r.salty >= 4, hi: '짜게 먹은 날', lo: '그 밖의 날', note: 'k-diet-salt' },
   { id: 'water', name: '물 마신 양', fields: ['water'], high: r => r.water >= 8, hi: '8컵 이상', lo: '8컵 미만', note: 'k-hydration' },
+  { id: 'supp', name: '영양제와 약', fields: ['supp'], note: 'k-supp-guide' },
 ];
 export const cleanItems = v => (Array.isArray(v) ? ITEMS.map(i => i.id).filter(id => v.includes(id)) : []);
-const filled = v => v !== null && v !== undefined && v !== '';
+const filled = v => v !== null && v !== undefined && v !== '' && !(Array.isArray(v) && !v.length);
 export const hasItem = (rec, item) => item.fields.some(f => filled(rec?.[f]));
 // 그날 기분과, 그날 밤(지난밤 항목이면 지난밤) 수면의 질과 깬 횟수를 두 묶음으로 비교한다
 export function compareItem(days, item, from, to) {
   const g = { mood: { hi: [], lo: [] }, sleepQ: { hi: [], lo: [] }, awake: { hi: [], lo: [] } };
   for (let k = from; k <= to; k = addDays(k, 1)) {
     const rec = days[k];
-    if (!rec || rec.deleted || !filled(rec[item.fields[0]])) continue;
+    if (!rec || rec.deleted || !(item.use ? item.use(rec) : filled(rec[item.fields[0]]))) continue;
     const side = item.high(rec) ? 'hi' : 'lo';
     const night = item.night ? rec : days[addDays(k, 1)];
     if (rec.mood) g.mood[side].push(rec.mood);
@@ -112,6 +113,19 @@ export function compareItem(days, item, from, to) {
   const one = ({ hi, lo }) => ({ hi: { n: hi.length, v: mean(hi) }, lo: { n: lo.length, v: mean(lo) }, ready: hi.length >= MIN_GROUP && lo.length >= MIN_GROUP });
   return { mood: one(g.mood), sleepQ: one(g.sleepQ), awake: one(g.awake) };
 }
+// 기간 안에 적은 영양제 이름과 먹은 날 수, 처음 적은 날. 많이 먹은 순
+export function suppNames(days, from, to) {
+  const m = new Map();
+  for (let k = from; k <= to; k = addDays(k, 1)) {
+    const d = days[k];
+    if (!d || d.deleted) continue;
+    for (const name of d.supp || []) { const x = m.get(name) || { name, n: 0, first: k }; x.n++; m.set(name, x); }
+  }
+  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'ko'));
+}
+// 처음 적은 날부터, 기록이 있는 날을 먹은 날과 적지 않은 날로 나눈다
+export const compareSupp = (days, { name, first }, to) =>
+  compareItem(days, { fields: ['supp'], use: () => true, high: r => (r.supp || []).includes(name) }, first, to);
 export function weekSum(days, field, to) {
   const vs = [];
   for (let i = 0; i < 7; i++) { const d = days[addDays(to, -i)]; if (d && !d.deleted && filled(d[field])) vs.push(d[field]); }
@@ -233,6 +247,7 @@ const half = (v, max) => (num(v, max) === null ? null : Math.round(+v * 2) / 2);
 const rate = v => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : null);
 const stamp = v => (Number.isFinite(v) && v > 0 ? v : 1);
 
+const names = v => [...new Set((Array.isArray(v) ? v : []).map(x => str(x, 40).replace(/\s+/g, ' ').trim()).filter(Boolean))].slice(0, 30);
 export function cleanDay(r) {
   if (r?.deleted) return { deleted: true, updatedAt: stamp(r.updatedAt) };
   return {
@@ -242,7 +257,7 @@ export function cleanDay(r) {
     exType: str(r?.exType, 100), exMin: num(r?.exMin, 1440), exEnd: time(r?.exEnd), steps: num(r?.steps, 200000),
     latency: num(r?.latency, 720), awake: num(r?.awake, 50), work: half(r?.work, 24), eye: rate(r?.eye),
     earMin: num(r?.earMin, 1440), earVol: rate(r?.earVol), rumi: rate(r?.rumi), lang: num(r?.lang, 1440),
-    veg: num(r?.veg, 20), salty: rate(r?.salty), water: half(r?.water, 50),
+    veg: num(r?.veg, 20), salty: rate(r?.salty), water: half(r?.water, 50), supp: names(r?.supp),
     diary: str(r?.diary, 5000), updatedAt: stamp(r?.updatedAt),
   };
 }

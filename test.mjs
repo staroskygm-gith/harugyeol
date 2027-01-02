@@ -133,3 +133,15 @@ test('식단 항목을 저장하고 그날 밤 깬 횟수와 비교한다', () =
   const c = L.compareItem(days, L.ITEMS.find(i => i.id === 'salty'), '2027-01-01', '2027-01-03').awake;
   assert.deepEqual([c.hi, c.lo], [{ n: 1, v: 2 }, { n: 1, v: 0 }]);
 });
+test('영양제는 이름을 다듬어 저장하고 처음 적은 날부터 비교한다', () => {
+  assert.deepEqual(L.cleanDay({ supp: [' 비타민  D ', '비타민 D', '', 3, 'x'.repeat(99)] }).supp.slice(0, 1), ['비타민 D']);
+  assert.ok(L.cleanDay({ supp: ['x'.repeat(99)] }).supp[0].length <= 40);
+  assert.deepEqual(L.cleanDay({ supp: 'no' }).supp, []);
+  const item = L.ITEMS.find(i => i.id === 'supp');
+  assert.equal(L.hasItem(L.cleanDay({}), item), false);
+  const days = { '2027-01-01': L.cleanDay({ mood: 1 }), '2027-01-02': L.cleanDay({ supp: ['A'], mood: 4 }), '2027-01-03': L.cleanDay({ supp: ['A', 'B'], mood: 2 }), '2027-01-04': L.cleanDay({ mood: 5 }) };
+  const all = L.suppNames(days, '2027-01-01', '2027-01-04');
+  assert.deepEqual(all, [{ name: 'A', n: 2, first: '2027-01-02' }, { name: 'B', n: 1, first: '2027-01-03' }]);
+  const c = L.compareSupp(days, all[0], '2027-01-04').mood;
+  assert.deepEqual([c.hi, c.lo], [{ n: 2, v: 3 }, { n: 1, v: 5 }]);
+});

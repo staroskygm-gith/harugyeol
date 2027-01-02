@@ -137,6 +137,30 @@ function viewToday(arg) {
     meals.lastChild.querySelector('input[type=text]').focus();
   } }, '+ 먹은 것 추가');
 
+  // 최근 60일에 적은 이름을 눌러서 고른다. 기록에서 바로 찾으므로 목록을 따로 저장하지 않는다
+  const supps = () => {
+    const seen = L.suppNames(load().days, L.addDays(today, -59), today).map(x => x.name).sort((a, b) => a.localeCompare(b, 'ko'));
+    const list = [...new Set([...seen, ...rec.supp])];
+    const chips = h('div', { class: 'chips', role: 'group', 'aria-label': '먹은 영양제와 약' });
+    const flip = name => { rec.supp = rec.supp.includes(name) ? rec.supp.filter(x => x !== name) : [...rec.supp, name]; save(); draw(); };
+    const draw = () => chips.replaceChildren(...list.map(name => h('button', { type: 'button', 'aria-pressed': String(rec.supp.includes(name)), onclick: () => {
+      flip(name); chips.children[list.indexOf(name)].focus();
+    } }, name)));
+    const add = () => {
+      const typed = box.value.replace(/\s+/g, ' ').trim();
+      if (!typed) return;
+      const name = list.find(x => x.toLowerCase() === typed.toLowerCase()) || typed;
+      if (rec.supp.length >= 30 && !rec.supp.includes(name)) return toast('하루에 30개까지 적을 수 있어요.');
+      if (!list.includes(name)) list.push(name);
+      if (!rec.supp.includes(name)) flip(name);
+      box.value = ''; box.focus();
+    };
+    const box = h('input', { id: 'f-supp', type: 'text', maxlength: 40, placeholder: '예: 비타민 D 1000IU', onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); add(); } } });
+    draw();
+    return h('section', {}, h('h2', {}, '영양제와 약'), h('p', { class: 'sub' }, '먹은 것을 누르세요. 한 번 적은 이름은 다음 날에도 나와요.'), chips,
+      h('label', { for: 'f-supp' }, '새로 추가하기'), h('div', { class: 'addrow' }, box, h('button', { type: 'button', id: 'supp-add', onclick: add }, '추가')));
+  };
+
   // 꺼 둔 항목이라도 그날 적은 값이 있으면 보여준다
   const items = getItems();
   const on = id => items.includes(id) || L.hasItem(rec, L.ITEMS.find(i => i.id === id));
@@ -183,6 +207,7 @@ function viewToday(arg) {
         on('water') && input('물 마신 양(컵)', 'water', 'number', { min: 0, max: 50, step: 0.5, inputmode: 'decimal', placeholder: '1컵 = 200mL' })),
       on('salty') && rating('얼마나 짜게 먹었나요?', 'salty'),
       h('p', { class: 'sub' }, '자정을 넘겨 먹었어도 새벽 4시 전이면 그날 기록에 적으세요.')),
+    on('supp') ? supps() : '',
     h('section', {}, h('h2', {}, '몸 움직임'),
       input('무엇을 했나요?', 'exType', 'text', { maxlength: 100, placeholder: '예: 빠르게 걷기' }),
       h('div', { class: 'grid' }, input('운동 시간(분)', 'exMin', 'number', { min: 0, max: 1440, inputmode: 'numeric' }), input('끝난 시각', 'exEnd', 'time')),
@@ -217,6 +242,7 @@ function recText(r) {
     (r.earMin !== null || r.earVol) && `이어폰 ${[r.earMin !== null && `${r.earMin}분`, r.earVol && `볼륨 ${RATE.earVol[r.earVol - 1]}`].filter(Boolean).join(' ')}`,
     r.rumi && `되새김 ${RATE.rumi[r.rumi - 1]}`, r.lang !== null && `언어 공부 ${r.lang}분`,
     r.veg !== null && `채소 ${r.veg}번`, r.salty && `간 ${RATE.salty[r.salty - 1]}`, r.water !== null && `물 ${r.water}컵`,
+    r.supp.length && `영양제와 약 ${r.supp.join(', ')}`,
   ].filter(Boolean).join(' · ');
 }
 function buildIndex() {
@@ -396,7 +422,16 @@ function viewReview() {
   };
   const weeks = [week('work', 'work', '일', v => `${v}시간`, ''), week('ear', 'earMin', '이어폰', L.fmtDur, ''), week('lang', 'lang', '언어 공부', L.fmtDur, '')].filter(Boolean);
   const itemCmp = i => {
-    const c = L.compareItem(days, i, L.addDays(to, -89), to);
+    if (i.id === 'supp') return suppCmp(i);
+    return cmpBox(i, L.compareItem(days, i, L.addDays(to, -89), to));
+  };
+  const suppCmp = i => {
+    const all = L.suppNames(days, L.addDays(to, -89), to);
+    if (!all.length) return h('div', { class: 'cmp' }, h('h3', {}, i.name), h('p', { class: 'sub' }, '아직 적은 것이 없어요.'));
+    return [h('p', { class: 'sub', id: 'supp-note' }, '영양제와 약은 처음 적은 날부터 비교하고, 적지 않은 날은 안 먹은 날로 세어요. 처방약은 이 결과를 보고 스스로 끊거나 줄이지 마세요.'),
+      ...all.slice(0, 8).map(x => cmpBox({ name: `${x.name} (최근 90일 중 ${x.n}일)`, hi: '먹은 날', lo: '안 먹은 날', note: i.note }, L.compareSupp(days, x, to)))];
+  };
+  const cmpBox = (i, c) => {
     const line = (name, m, u = '점') => h('p', { class: m.ready ? null : 'sub' }, m.ready
       ? `${name}: ${i.hi} ${m.hi.v.toFixed(1)}${u} (${m.hi.n}일), ${i.lo} ${m.lo.v.toFixed(1)}${u} (${m.lo.n}일)`
       : `${name}: 아직 기록이 적어요. ${i.hi} ${m.hi.n}일, ${i.lo} ${m.lo.n}일`);
@@ -422,7 +457,7 @@ function viewReview() {
         : h('p', { class: 'sub' }, '잠든 시각과 일어난 시각을 하루만 적어도 그림이 나타나요.')),
     h('section', {}, h('h2', {}, '나에게는 어떨까?'), h('p', { class: 'sub' }, '최근 90일 기록을 비교해요. 함께 나타난 차이일 뿐, 원인이라는 뜻은 아니에요.'),
       cmp('마지막 식사', 'meal', 3, 'k-meal-sleep'), cmp('마지막 카페인', 'caf', 9, 'k-caffeine'), cmp('운동이 끝난 시각', 'ex', 4, 'k-exercise-time')),
-    items.length ? h('section', {}, h('h2', {}, '켜 둔 항목과 기분, 잠'), h('p', { class: 'sub' }, `최근 90일 기록이에요. 기분과 수면의 질은 5점 만점이에요. 각 ${L.MIN_GROUP}일부터 비교하고, 나누는 기준은 보기 쉽게 정한 것이지 의학적 기준은 아니에요.`), items.map(itemCmp))
+    items.length ? h('section', {}, h('h2', {}, '켜 둔 항목과 기분, 잠'), h('p', { class: 'sub' }, `최근 90일 기록이에요. 기분과 수면의 질은 5점 만점이에요. 각 ${L.MIN_GROUP}일부터 비교하고, 나누는 기준은 보기 쉽게 정한 것이지 의학적 기준은 아니에요.`), items.flatMap(itemCmp))
       : h('p', { class: 'sub' }, '기록 화면 아래의 "기록 항목 고르기"에서 불면, 일, 눈, 이어폰 등을 켜면 여기서 비교할 수 있어요.'));
 }
 
